@@ -7,6 +7,7 @@ USER_PROGS := \
 	grep\
 	init\
 	kill\
+	fcheck\
 	ln\
 	ls\
 	mkdir\
