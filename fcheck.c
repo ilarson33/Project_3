@@ -14,6 +14,9 @@
 
 #define BLOCK_SIZE (BSIZE)
 
+#define BOLD "\033[1m"
+#define RESET "\033[0m"
+
 
 int
 main(int argc, char *argv[])
@@ -60,6 +63,15 @@ main(int argc, char *argv[])
 
   n = dip[ROOTINO].size/sizeof(struct dirent);
   for (i = 0; i < n; i++,de++){
+    if((dip[i].type != 1) || (dip[i].type != 2) || (dip[i].type != 3))
+    {
+      printf(BOLD "ERROR: bad inode." RESET "\n");
+      exit(1);
+    }
+    else
+    {
+      // if()
+    }
  	printf(" inum %d, name %s ", de->inum, de->name);
   	printf("inode  size %d links %d type %d \n", dip[de->inum].size, dip[de->inum].nlink, dip[de->inum].type);
   }
