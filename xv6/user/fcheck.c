@@ -18,7 +18,7 @@
 int
 main(int argc, char *argv[])
 {
-  int r,i,n,fsfd;
+  int i,n,fsfd;
   char *addr;
   struct dinode *dip;
   struct superblock *sb;
@@ -48,7 +48,7 @@ main(int argc, char *argv[])
 
   /* read the inodes */
   dip = (struct dinode *) (addr + IBLOCK((uint)0)*BLOCK_SIZE); 
-  printf("begin addr %p, begin inode %p , offset %d \n", addr, dip, (char *)dip -addr);
+  printf("begin addr %p, begin inode %p , offset %td \n", addr, dip, (char *)dip -addr);
 
   // read root inode
   printf("Root inode  size %d links %d type %d \n", dip[ROOTINO].size, dip[ROOTINO].nlink, dip[ROOTINO].type);
