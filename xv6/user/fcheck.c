@@ -11,6 +11,7 @@
 
 #include "types.h"
 #include "fs.h"
+#include "user.h"
 
 #define BLOCK_SIZE (BSIZE)
 
