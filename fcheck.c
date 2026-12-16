@@ -18,18 +18,21 @@
 #define T_DIR 1
 #define T_FILE 2
 
+// Check if the block is in the data section
 static bool 
 valid_block(struct superblock *sb, uint b)
 {
   return b >= (sb->size - sb->nblocks) && (b < sb->size); 
 }
 
+// Check if the block is marked used in the bitmap
 static bool 
 bitmap_used(uchar *bitmap, uint b)
 {
   return (bitmap[b/8] & (1 << (b%8))) != 0;
 }
 
+// Get the nth block number of a file, 0 if not used
 static uint 
 file_block(char *addr, struct dinode *ip, uint n)
 {
@@ -44,6 +47,7 @@ file_block(char *addr, struct dinode *ip, uint n)
   return ((uint *)(addr + ip->addrs[NDIRECT] * BLOCK_SIZE))[n-NDIRECT];
 }
 
+// Find name in the directory and return its inode number, 0 if not found
 static uint
 dir_lookup(char *addr, struct dinode *dir, const char *name)
 {
@@ -111,7 +115,6 @@ main(int argc, char *argv[])
     exit(1);
   }
 
-  /* Dont hard code the size of file. Use fstat to get the size */
   struct stat st; 
   if(fstat(fsfd, &st) < 0)
   {
