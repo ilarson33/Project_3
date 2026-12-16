@@ -14,8 +14,6 @@
 
 #define BLOCK_SIZE (BSIZE)
 
-#define BOLD "\033[1m"
-#define RESET "\033[0m"
 
 #define T_DIR 1
 #define T_FILE 2
@@ -102,14 +100,14 @@ main(int argc, char *argv[])
   struct superblock *sb;
 
   if(argc < 2){
-    fprintf(stderr, "Usage: sample fs.img ...\n");
+    fprintf(stderr, "Usage: fcheck <file_system_image>\n");
     exit(1);
   }
 
 
   fsfd = open(argv[1], O_RDONLY);
   if(fsfd < 0){
-    perror(argv[1]);
+    fprintf(stderr, "image not found.\n");
     exit(1);
   }
 
@@ -158,7 +156,7 @@ main(int argc, char *argv[])
 
     if(type != 1 && type != 2 && type != 3)
     {
-      fprintf(stderr, BOLD "ERROR: bad inode." RESET "\n"); // Check 1
+      fprintf(stderr, "ERROR: bad inode.\n"); // Check 1
       exit(1);
     }
 
@@ -171,13 +169,13 @@ main(int argc, char *argv[])
        }
        if(block != 0 && !valid_block(sb, block))
        {
-         fprintf(stderr, BOLD "ERROR: bad direct address in inode." RESET "\n"); // Check 2
+         fprintf(stderr, "ERROR: bad direct address in inode.\n"); // Check 2
          exit(1);
        }
        if(!bitmap_used(bitmap, block))
        {
         // Bitmap check 5
-        fprintf(stderr, BOLD "ERROR: address used by inode but marked free in bitmap." RESET "\n"); 
+        fprintf(stderr, "ERROR: address used by inode but marked free in bitmap.\n"); 
         exit(1); 
        }
 
@@ -185,7 +183,7 @@ main(int argc, char *argv[])
       if(block_uses[block] > 1)
       {
         // Check 7 
-        fprintf(stderr, BOLD "ERROR: direct address used more than once." RESET "\n");
+        fprintf(stderr, "ERROR: direct address used more than once.\n");
         exit(1); 
       }
     }
@@ -196,13 +194,13 @@ main(int argc, char *argv[])
       if(!valid_block(sb, indirectBlock))
       {
         // Check 2 indirect
-        fprintf(stderr, BOLD "ERROR: bad indirect address in inode." RESET "\n");
+        fprintf(stderr, "ERROR: bad indirect address in inode.\n");
         exit(1);
       }
       if(!bitmap_used(bitmap, indirectBlock))
       {
         // Bitmap check 5 for indirect blocks
-        fprintf(stderr, BOLD "ERROR: address used by inode but marked free in bitmap." RESET "\n"); 
+        fprintf(stderr, "ERROR: address used by inode but marked free in bitmap.\n"); 
         exit(1);
       }
 
@@ -210,7 +208,7 @@ main(int argc, char *argv[])
       if(block_uses[indirectBlock] > 1)
       {
         // Check 8 for indirect blocks
-        fprintf(stderr, BOLD "ERROR: indirect address used more than once." RESET "\n"); 
+        fprintf(stderr, "ERROR: indirect address used more than once.\n"); 
         exit(1); 
       }
 
@@ -225,13 +223,13 @@ main(int argc, char *argv[])
         if(b != 0 && !valid_block(sb, b))
         {
           // Check 2 for direct blocks of indirect block
-          fprintf(stderr, BOLD "ERROR: bad indirect address in inode." RESET "\n"); 
+          fprintf(stderr, "ERROR: bad indirect address in inode.\n"); 
           exit(1); 
         }
         if(!bitmap_used(bitmap, b))
         {
           //check 5 for direct blocks of indirect block
-          fprintf(stderr, BOLD "ERROR: address used by inode but marked free in bitmap." RESET "\n"); 
+          fprintf(stderr, "ERROR: address used by inode but marked free in bitmap.\n"); 
           exit(1);
         }
 
@@ -239,7 +237,7 @@ main(int argc, char *argv[])
         if(block_uses[b] > 1)
         {
           //Check 8 
-          fprintf(stderr, BOLD "ERROR: indirect address used more than once." RESET "\n"); 
+          fprintf(stderr, "ERROR: indirect address used more than once.\n"); 
           exit(1); 
         }
       }
@@ -251,7 +249,7 @@ main(int argc, char *argv[])
   if((dip[ROOTINO].type != T_DIR) || 
   (dir_lookup(addr, &dip[ROOTINO], "..") != ROOTINO))
   {
-    fprintf(stderr, BOLD "ERROR: root directory does not exist." RESET "\n"); 
+    fprintf(stderr, "ERROR: root directory does not exist.\n"); 
     exit(1);
   }
 
@@ -268,7 +266,7 @@ main(int argc, char *argv[])
 
     if(self != inum || parent == 0)
     {
-      fprintf(stderr, BOLD "ERROR: directory not properly formatted." RESET "\n");
+      fprintf(stderr, "ERROR: directory not properly formatted.\n");
       exit(1);
     }
   }
@@ -300,7 +298,7 @@ main(int argc, char *argv[])
 
         if(ref >= sb->ninodes || dip[ref].type == 0)
         {
-          fprintf(stderr, BOLD "ERROR: inode referred to in directory but marked free." RESET "\n");
+          fprintf(stderr, "ERROR: inode referred to in directory but marked free.\n");
           exit(1);
         }
 
@@ -319,7 +317,7 @@ main(int argc, char *argv[])
   {
     if(bitmap_used(bitmap, b) && block_uses[b] == 0)
     {
-      fprintf(stderr, BOLD "ERROR: bitmap marks block in use but it is not in use." RESET "\n");
+      fprintf(stderr, "ERROR: bitmap marks block in use but it is not in use.\n");
       exit(1);
     }
   }
@@ -338,21 +336,21 @@ main(int argc, char *argv[])
     // Check 9, the root is exempt because no other directory lists it
     if(refs == 0 && inum != ROOTINO)
     {
-      fprintf(stderr, BOLD "ERROR: inode marked use but not found in a directory." RESET "\n");
+      fprintf(stderr, "ERROR: inode marked use but not found in a directory.\n");
       exit(1);
     }
 
     // Check 11
     if(type == T_FILE && refs != dip[inum].nlink)
     {
-      fprintf(stderr, BOLD "ERROR: bad reference count for file." RESET "\n");
+      fprintf(stderr, "ERROR: bad reference count for file.\n");
       exit(1);
     }
 
     // Check 12, the root should not be listed at all
     if(type == T_DIR && (refs > 1 || (inum == ROOTINO && refs > 0)))
     {
-      fprintf(stderr, BOLD "ERROR: directory appears more than once in file system." RESET "\n");
+      fprintf(stderr, "ERROR: directory appears more than once in file system.\n");
       exit(1);
     }
   }
@@ -368,7 +366,7 @@ main(int argc, char *argv[])
     uint parent = dir_lookup(addr, &dip[inum], "..");
     if(dip[parent].type != T_DIR || !dir_contains(addr, &dip[parent], inum))
     {
-      fprintf(stderr, BOLD "ERROR: directory not properly formatted." RESET "\n");
+      fprintf(stderr, "ERROR: directory not properly formatted.\n");
       exit(1);
     }
   }
