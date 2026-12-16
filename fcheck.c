@@ -14,6 +14,8 @@
 
 #define BLOCK_SIZE (BSIZE)
 
+#define BOLD "\033[1m"
+#define RESET "\033[0m"
 
 #define T_DIR 1
 #define T_FILE 2
@@ -156,7 +158,7 @@ main(int argc, char *argv[])
 
     if(type != 1 && type != 2 && type != 3)
     {
-      printf("ERROR: bad inode.\n"); // Check 1
+      fprintf(stderr, BOLD "ERROR: bad inode." RESET "\n"); // Check 1
       exit(1);
     }
 
@@ -169,13 +171,13 @@ main(int argc, char *argv[])
        }
        if(block != 0 && !valid_block(sb, block))
        {
-         printf("ERROR: bad direct address in inode.\n"); // Check 2
+         fprintf(stderr, BOLD "ERROR: bad direct address in inode." RESET "\n"); // Check 2
          exit(1);
        }
        if(!bitmap_used(bitmap, block))
        {
         // Bitmap check 5
-        printf("ERROR: address used by inode but marked free in bitmap.\n"); 
+        fprintf(stderr, BOLD "ERROR: address used by inode but marked free in bitmap." RESET "\n"); 
         exit(1); 
        }
 
@@ -183,7 +185,7 @@ main(int argc, char *argv[])
       if(block_uses[block] > 1)
       {
         // Check 7 
-        printf("ERROR: direct address used more than once.\n");
+        fprintf(stderr, BOLD "ERROR: direct address used more than once." RESET "\n");
         exit(1); 
       }
     }
@@ -194,13 +196,13 @@ main(int argc, char *argv[])
       if(!valid_block(sb, indirectBlock))
       {
         // Check 2 indirect
-        printf("ERROR: bad indirect address in inode.\n");
+        fprintf(stderr, BOLD "ERROR: bad indirect address in inode." RESET "\n");
         exit(1);
       }
       if(!bitmap_used(bitmap, indirectBlock))
       {
         // Bitmap check 5 for indirect blocks
-        printf("ERROR: address used by inode but marked free in bitmap.\n"); 
+        fprintf(stderr, BOLD "ERROR: address used by inode but marked free in bitmap." RESET "\n"); 
         exit(1);
       }
 
@@ -208,7 +210,7 @@ main(int argc, char *argv[])
       if(block_uses[indirectBlock] > 1)
       {
         // Check 8 for indirect blocks
-        printf("ERROR: indirect address used more than once.\n"); 
+        fprintf(stderr, BOLD "ERROR: indirect address used more than once." RESET "\n"); 
         exit(1); 
       }
 
@@ -223,13 +225,13 @@ main(int argc, char *argv[])
         if(b != 0 && !valid_block(sb, b))
         {
           // Check 2 for direct blocks of indirect block
-          printf("ERROR: bad indirect address in inode.\n"); 
+          fprintf(stderr, BOLD "ERROR: bad indirect address in inode." RESET "\n"); 
           exit(1); 
         }
         if(!bitmap_used(bitmap, b))
         {
           //check 5 for direct blocks of indirect block
-          printf("ERROR: address used by inode but marked free in bitmap.\n"); 
+          fprintf(stderr, BOLD "ERROR: address used by inode but marked free in bitmap." RESET "\n"); 
           exit(1);
         }
 
@@ -237,7 +239,7 @@ main(int argc, char *argv[])
         if(block_uses[b] > 1)
         {
           //Check 8 
-          printf("ERROR: indirect address used more than once.\n"); 
+          fprintf(stderr, BOLD "ERROR: indirect address used more than once." RESET "\n"); 
           exit(1); 
         }
       }
@@ -249,7 +251,7 @@ main(int argc, char *argv[])
   if((dip[ROOTINO].type != T_DIR) || 
   (dir_lookup(addr, &dip[ROOTINO], "..") != ROOTINO))
   {
-    printf("ERROR: root directory does not exist.\n"); 
+    fprintf(stderr, BOLD "ERROR: root directory does not exist." RESET "\n"); 
     exit(1);
   }
 
@@ -266,7 +268,7 @@ main(int argc, char *argv[])
 
     if(self != inum || parent == 0)
     {
-      printf("ERROR: directory not properly formatted.\n");
+      fprintf(stderr, BOLD "ERROR: directory not properly formatted." RESET "\n");
       exit(1);
     }
   }
@@ -298,7 +300,7 @@ main(int argc, char *argv[])
 
         if(ref >= sb->ninodes || dip[ref].type == 0)
         {
-          printf("ERROR: inode referred to in directory but marked free.\n");
+          fprintf(stderr, BOLD "ERROR: inode referred to in directory but marked free." RESET "\n");
           exit(1);
         }
 
@@ -317,7 +319,7 @@ main(int argc, char *argv[])
   {
     if(bitmap_used(bitmap, b) && block_uses[b] == 0)
     {
-      printf("ERROR: bitmap marks block in use but it is not in use.\n");
+      fprintf(stderr, BOLD "ERROR: bitmap marks block in use but it is not in use." RESET "\n");
       exit(1);
     }
   }
@@ -336,21 +338,21 @@ main(int argc, char *argv[])
     // Check 9, the root is exempt because no other directory lists it
     if(refs == 0 && inum != ROOTINO)
     {
-      printf("ERROR: inode marked use but not found in a directory.\n");
+      fprintf(stderr, BOLD "ERROR: inode marked use but not found in a directory." RESET "\n");
       exit(1);
     }
 
     // Check 11
     if(type == T_FILE && refs != dip[inum].nlink)
     {
-      printf("ERROR: bad reference count for file.\n");
+      fprintf(stderr, BOLD "ERROR: bad reference count for file." RESET "\n");
       exit(1);
     }
 
     // Check 12, the root should not be listed at all
     if(type == T_DIR && (refs > 1 || (inum == ROOTINO && refs > 0)))
     {
-      printf("ERROR: directory appears more than once in file system.\n");
+      fprintf(stderr, BOLD "ERROR: directory appears more than once in file system." RESET "\n");
       exit(1);
     }
   }
@@ -366,7 +368,7 @@ main(int argc, char *argv[])
     uint parent = dir_lookup(addr, &dip[inum], "..");
     if(dip[parent].type != T_DIR || !dir_contains(addr, &dip[parent], inum))
     {
-      printf("ERROR: directory not properly formatted.\n");
+      fprintf(stderr, BOLD "ERROR: directory not properly formatted." RESET "\n");
       exit(1);
     }
   }
